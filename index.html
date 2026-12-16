@@ -62,16 +62,21 @@
     searchEl.addEventListener("input", render);
 
     function parseGviz(text) {
-      const json = JSON.parse(text.substring(text.indexOf("{"), text.lastIndexOf("}") + 1));
-      const cols = json.table.cols.map(c => c.label || c.id);
-      return json.table.rows.map(r => {
-        const obj = {};
-        r.c.forEach((cell, i) => {
-          obj[cols[i] || `Sutun_${i + 1}`] = cell ? (cell.f ?? cell.v ?? "") : "";
-        });
-        return obj;
-      });
-    }
+      const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start === -1 || end === -1 || end <= start) {
+    throw new Error("Google Sheets JSON yanıtı gelmedi");
+  }
+  const json = JSON.parse(text.slice(start, end + 1));
+  const cols = (json.table?.cols || []).map((c, idx) => c.label || c.id || `Sutun_${idx + 1}`);
+  return (json.table?.rows || []).map((r) => {
+    const obj = {};
+    (r.c || []).forEach((cell, i) => {
+      obj[cols[i] || `Sutun_${i + 1}`] = cell ? (cell.f ?? cell.v ?? "") : "";
+    });
+    return obj;
+  });
+}
 
     async function loadSheet(sheetName) {
       listEl.innerHTML = '<div class="msg">Yükleniyor...</div>';

@@ -82,7 +82,7 @@
         rowsData = parseGviz(txt);
         render();
       } catch (err) {
-        listEl.innerHTML = '<div class="msg">Veriler alınamadı. Tablonun "Bağlantıya sahip olan herkes" olarak paylaşıldığından emin ol.</div>';
+        listEl.innerHTML = `<div class="msg">Veriler alınamadı (${err.message}). Tablonun "Bağlantıya sahip olan herkes" olarak paylaşıldığından emin ol.</div>`;
       }
     }
 

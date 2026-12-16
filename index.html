@@ -81,15 +81,17 @@
     async function loadSheet(sheetName) {
       listEl.innerHTML = '<div class="msg">Yükleniyor...</div>';
       try {
-        const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}`;
-        const res = await fetch(url);
-        const txt = await res.text();
-        rowsData = parseGviz(txt);
-        render();
-      } catch (err) {
-        listEl.innerHTML = `<div class="msg">Veriler alınamadı (${err.message}). Tablonun "Bağlantıya sahip olan herkes" olarak paylaşıldığından emin ol.</div>`;
-      }
+    const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}`;
+    const res = await fetch(url);
+    const txt = await res.text();
+    if (!txt.includes("setResponse")) {
+      throw new Error("Beklenmeyen yanıt: " + txt.slice(0, 180));
     }
+    rowsData = parseGviz(txt);
+    render();
+  } catch (err) {
+    listEl.innerHTML = `<div class="msg">Hata: ${err.message}</div>`;
+  }
 
     function render() {
       const q = searchEl.value.trim().toLowerCase();

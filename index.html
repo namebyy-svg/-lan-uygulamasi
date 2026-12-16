@@ -90,7 +90,7 @@
 
     const txt = await res.text();
     if (!txt.includes("setResponse")) {
-      throw new Error("Beklenmeyen yanıt: " + txt.slice(0, 180));
+      throw new Error(`HTTP ${res.status} - ${res.statusText || "Bos"}: ${txt.slice(0, 180)}`);
     }
 
     rowsData = parseGviz(txt);

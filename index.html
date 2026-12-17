@@ -141,8 +141,16 @@ const filtered = rowsData.filter(item => {
       }
       listEl.innerHTML = filtered.map((item, idx) => {
         const entries = Object.entries(item).filter(([k, v]) => String(v).trim() !== "");
-        const title = entries[0]?.[1] || `Kayıt #${idx + 1}`;
-        const rest = entries.slice(1).map(([k, v]) => {
+        const imageEntry = entries.find(([k]) =>
+  ["gorsel", "görsel", "fotograf", "fotoğraf", "resim", "image", "img"].includes(
+    k.trim().toLocaleLowerCase("tr")
+  )
+);
+const imageUrl = imageEntry ? String(imageEntry[1]).trim() : "";
+const validImageUrl = /^https?:\/\//i.test(imageUrl) ? imageUrl : "";
+const visibleEntries = imageEntry ? entries.filter(([k]) => k !== imageEntry[0]) : entries;
+        const title = visibleEntries[0]?.[1] || `Kayıt #${idx + 1}`;
+        const rest = visibleEntries.slice(1).map(([k, v]) => {
   const isPhone = k.toLowerCase().includes("telefon");
   const cleanPhone = String(v).replace(/[^0-9+]/g, "");
   const digitsOnly = cleanPhone.replace(/^\+/, "");
@@ -153,7 +161,11 @@ const filtered = rowsData.filter(item => {
     : v;
   return `<div class="row"><span class="label">${k}:</span> ${valHtml}</div>`;
 }).join("");
-        return `<article class="card"><h2>${title}</h2>${rest}</article>`;
+        const imgHtml = validImageUrl
+  ? `<img src="${validImageUrl}" alt="${title}" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-bottom:10px;">`
+  : "";
+
+return `<article class="card">${imgHtml}<h2>${title}</h2>${rest}</article>`;
       }).join("");
     }
 

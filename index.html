@@ -30,6 +30,7 @@
       <button class="tab" data-sheet="Is_Arayanlar">İş Arayanlar</button>
       <button class="tab" data-sheet="Arac_Al_Sat">Araç Al / Sat</button>
       <button class="tab" data-sheet="Emlak">Emlak</button>
+      <button class="tab" data-sheet="Ustalar">Ustalar</button>
     </div>
   </header>
 
@@ -116,7 +117,14 @@
       listEl.innerHTML = filtered.map((item, idx) => {
         const entries = Object.entries(item).filter(([k, v]) => String(v).trim() !== "");
         const title = entries[0]?.[1] || `Kayıt #${idx + 1}`;
-        const rest = entries.slice(1).map(([k, v]) => `<div class="row"><span class="label">${k}:</span> ${v}</div>`).join("");
+        const rest = entries.slice(1).map(([k, v]) => {
+  const isPhone = k.toLowerCase().includes("telefon");
+  const cleanPhone = String(v).replace(/[^0-9+]/g, "");
+  const valHtml = isPhone && cleanPhone
+    ? `<a href="tel:${cleanPhone}">${v}</a>`
+    : v;
+  return `<div class="row"><span class="label">${k}:</span> ${valHtml}</div>`;
+}).join("");
         return `<article class="card"><h2>${title}</h2>${rest}</article>`;
       }).join("");
     }

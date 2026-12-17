@@ -120,8 +120,11 @@
         const rest = entries.slice(1).map(([k, v]) => {
   const isPhone = k.toLowerCase().includes("telefon");
   const cleanPhone = String(v).replace(/[^0-9+]/g, "");
+  const digitsOnly = cleanPhone.replace(/^\+/, "");
+  const waNumber = digitsOnly.startsWith("0") ? "90" + digitsOnly.slice(1) : digitsOnly;
+  const waMsg = encodeURIComponent(`Merhaba, "${title}" kaydı için iletişime geçiyorum.`);
   const valHtml = isPhone && cleanPhone
-    ? `<a href="tel:${cleanPhone}">${v}</a>`
+    ? `<a href="tel:${cleanPhone}">${v}</a> · <a href="https://wa.me/${waNumber}?text=${waMsg}" target="_blank" rel="noopener">WhatsApp</a>`
     : v;
   return `<div class="row"><span class="label">${k}:</span> ${valHtml}</div>`;
 }).join("");

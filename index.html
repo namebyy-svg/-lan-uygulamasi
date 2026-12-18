@@ -30,8 +30,78 @@ main{max-width:640px;margin:0 auto;padding:0 10px 20px;display:grid;gap:8px}
   </style>
 </head>
 <body>
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyDVQhhgxirRM1HrGinOVRCn2GuJ0GZg7xQ",
+  authDomain: "helalinden-be63b.firebaseapp.com",
+  projectId: "helalinden-be63b",
+  storageBucket: "helalinden-be63b.firebasestorage.app",
+  messagingSenderId: "277939504580",
+  appId: "1:277939504580:web:e1eda7bf17c5b4d5b19091",
+  measurementId: "G-VMD7V7KZXM"
+};
+    const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const provider = new GoogleAuthProvider();
+
+  const googleLoginBtn = document.getElementById("googleLoginBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+  const userStatus = document.getElementById("userStatus");
+  const phoneBox = document.getElementById("phoneBox");
+  const phoneInput = document.getElementById("phoneInput");
+  const savePhoneBtn = document.getElementById("savePhoneBtn");
+
+  googleLoginBtn?.addEventListener("click", async () => {
+    try { await signInWithPopup(auth, provider); }
+    catch (err) { if (userStatus) userStatus.textContent = "Giriş hatası: " + err.message; }
+  });
+
+  logoutBtn?.addEventListener("click", () => signOut(auth));
+
+  savePhoneBtn?.addEventListener("click", () => {
+    const cleaned = (phoneInput?.value || "").replace(/\D/g, "");
+    if (cleaned.length < 10) return alert("Lütfen geçerli bir telefon numarası girin.");
+    const user = auth.currentUser;
+    if (!user) return;
+    localStorage.setItem("helalinden_phone_" + user.uid, cleaned);
+    if (phoneBox) phoneBox.style.display = "none";
+    if (userStatus) userStatus.textContent = `Giriş yapıldı: ${user.email} | Tel: ${cleaned}`;
+  });
+
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      if (googleLoginBtn) googleLoginBtn.style.display = "none";
+      if (logoutBtn) logoutBtn.style.display = "inline-block";
+      const savedPhone = localStorage.getItem("helalinden_phone_" + user.uid);
+      if (savedPhone) {
+        if (phoneBox) phoneBox.style.display = "none";
+        if (userStatus) userStatus.textContent = `Giriş yapıldı: ${user.email} | Tel: ${savedPhone}`;
+      } else {
+        if (phoneBox) phoneBox.style.display = "block";
+        if (userStatus) userStatus.textContent = `Giriş yapıldı: ${user.email} — Devam etmek için telefon numaranızı kaydedin.`;
+      }
+    } else {
+      if (googleLoginBtn) googleLoginBtn.style.display = "inline-block";
+      if (logoutBtn) logoutBtn.style.display = "none";
+      if (phoneBox) phoneBox.style.display = "none";
+      if (userStatus) userStatus.textContent = "Misafir modundasınız (ilanları gezebilirsiniz).";
+    }
+  });
+</script>
   <header>
     <h1>Helalinden</h1>
+    <div id="authBox" style="margin:10px 0;padding:10px;border:1px solid #334155;border-radius:10px;background:#0f172a;color:#f8fafc;">
+  <button id="googleLoginBtn" type="button" style="padding:9px 14px;border-radius:8px;border:0;background:#38bdf8;color:#0f172a;font-weight:700;cursor:pointer;">Gmail ile Devam Et</button>
+  <button id="logoutBtn" type="button" style="display:none;padding:8px 12px;border-radius:8px;border:1px solid #64748b;background:transparent;color:#f8fafc;cursor:pointer;">Çıkış Yap</button>
+  <div id="userStatus" style="margin-top:8px;font-size:14px;color:#cbd5e1;">Misafir modundasınız (ilanları gezebilirsiniz).</div>
+  <div id="phoneBox" style="display:none;margin-top:10px;">
+    <input id="phoneInput" type="tel" placeholder="05xx xxx xx xx" style="padding:8px 12px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;width:200px;">
+    <button id="savePhoneBtn" type="button" style="padding:8px 14px;border-radius:8px;border:0;background:#22c55e;color:#052e16;font-weight:700;cursor:pointer;">Telefonu Kaydet</button>
+  </div>
+</div>
     <div class="tabs" id="tabs">
       <button class="tab active" data-sheet="Is_Ilanlari">İş İlanları</button>
       <button class="tab" data-sheet="Is_Arayanlar">İş Arayanlar</button>

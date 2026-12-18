@@ -23,13 +23,10 @@ main{max-width:640px;margin:0 auto;padding:0 10px 20px;display:grid;gap:8px}
 .card img{width:44px!important;height:44px!important;max-width:44px!important;max-height:44px!important;object-fit:cover!important;border-radius:8px!important;flex-shrink:0!important;display:block!important}
  .card a { word-break: break-word; }
     @media (max-width: 600px) {
-  .card { padding: 10px; gap: 8px; }
-  .row { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
-}@media (max-width: 600px) {
-  .card { flex-direction: column; padding: 10px; gap: 8px; }
-  .card > div, .row { display: flex !important; flex-direction: column !important; grid-template-columns: 1fr !important; gap: 4px; font-size: 12px; }
-  .row span, .card a { white-space: normal; word-break: break-word; }
-}  
+    .card { flex-direction: column; padding: 10px; gap: 8px; }
+    .card > div, .row { display: flex !important; flex-direction: column !important; grid-template-columns: 1fr !important; gap: 4px; font-size: 12px; }
+    .row span, .card a { white-space: normal; word-break: break-word; color: #38bdf8; }
+  }
   </style>
 </head>
 <body>

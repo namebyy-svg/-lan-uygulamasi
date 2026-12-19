@@ -271,6 +271,70 @@ return `<article class="card">${imgHtml}<h2>${title}</h2>${rest}</article>`;
     }
 
     loadSheet(currentSheet);
+   const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxkBotkqNIVSCJe9uZicS0OM0026g69C7Rv507nYV3VO29bGH4iYy1xTx2bPd9e-g/exec";
+const togglePostFormBtn = document.getElementById("togglePostFormBtn");
+const postAdForm = document.getElementById("postAdForm");
+const adCityEl = document.getElementById("adCity");
+const postAdStatus = document.getElementById("postAdStatus");
+
+if (adCityEl && typeof iller !== "undefined") {
+  iller.forEach((il) => {
+    const opt = document.createElement("option");
+    opt.value = il;
+    opt.textContent = il;
+    adCityEl.appendChild(opt);
+  });
+}
+
+togglePostFormBtn?.addEventListener("click", () => {
+  const auth = window.helalindenAuth;
+  const user = auth?.currentUser;
+  const savedPhone = user ? localStorage.getItem("helalinden_phone_" + user.uid) : "";
+
+  if (!user) return alert("İlan vermek için önce Gmail ile giriş yapmalısınız.");
+  if (!savedPhone) return alert("İlan vermeden önce telefon numaranızı kaydedin.");
+
+  postAdForm.style.display = postAdForm.style.display === "flex" ? "none" : "flex";
+});
+
+postAdForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const auth = window.helalindenAuth;
+  const user = auth?.currentUser;
+  const savedPhone = user ? localStorage.getItem("helalinden_phone_" + user.uid) : "";
+  if (!user || !savedPhone) return (postAdStatus.textContent = "Giriş ve kayıtlı telefon zorunludur.");
+
+  const payload = {
+    sheet: document.getElementById("adSheet").value,
+    kategori: document.getElementById("adSheet").selectedOptions[0].textContent,
+    baslik: document.getElementById("adTitle").value.trim(),
+    sehir: adCityEl.value,
+    bolge: document.getElementById("adDistrict").value.trim(),
+    calismaSekli: document.getElementById("adWorkType").value.trim(),
+    gorsel: document.getElementById("adImage").value.trim(),
+    aciklama: document.getElementById("adDesc").value.trim(),
+    telefon: savedPhone,
+    email: user.email || "",
+    uid: user.uid
+  };
+
+  postAdStatus.textContent = "İlan gönderiliyor...";
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    postAdStatus.textContent = "İlanınız gönderildi! Tablo yenileniyor...";
+    postAdForm.reset();
+    if (typeof loadSheet === "function" && typeof currentSheet !== "undefined") {
+      setTimeout(() => loadSheet(currentSheet), 1200);
+    }
+  } catch (err) {
+    postAdStatus.textContent = "Gönderim hatası: " + err.message;
+  }
+});
   </script>
 </body>
 </html>

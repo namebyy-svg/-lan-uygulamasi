@@ -116,7 +116,31 @@ const firebaseConfig = {
   <select id="cityFilter" style="padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0;">
   <option value="">Tüm İller (81 İl)</option>
 </select>
-
+<section id="postAdSection" style="max-width:640px;margin:10px auto;padding:12px;border:1px solid #334155;border-radius:12px;background:#1e293b;color:#e2e8f0;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+    <strong>Yeni İlan Ekle</strong>
+    <button id="togglePostFormBtn" type="button" style="padding:7px 12px;border-radius:8px;border:0;background:#38bdf8;color:#0f172a;font-weight:700;cursor:pointer;">Formu Aç / Kapat</button>
+  </div>
+  <form id="postAdForm" style="display:none;margin-top:10px;gap:8px;flex-direction:column;">
+    <select id="adSheet" required>
+      <option value="Is_Ilanlari">İş İlanları</option>
+      <option value="Is_Arayanlar">İş Arayanlar</option>
+      <option value="Arac_Al_Sat">Araç Al / Sat</option>
+      <option value="Emlak">Emlak</option>
+      <option value="Ustalar">Ustalar</option>
+    </select>
+    <input id="adTitle" type="text" placeholder="Başlık (ör: Fayans & Seramik Ustası)" required>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <select id="adCity" required><option value="">İl Seçin</option></select>
+      <input id="adDistrict" type="text" placeholder="İlçe / Bölge (ör: İpekyolu)">
+    </div>
+    <input id="adWorkType" type="text" placeholder="Çalışma şekli / Fiyat / Detay">
+    <input id="adImage" type="url" placeholder="Görsel bağlantısı (opsiyonel, https://...)">
+    <textarea id="adDesc" rows="3" placeholder="İlan açıklaması..." required></textarea>
+    <button id="submitAdBtn" type="submit" style="padding:10px 14px;border-radius:8px;border:0;background:#22c55e;color:#052e16;font-weight:700;cursor:pointer;">İlanı Yayınla</button>
+    <div id="postAdStatus" style="font-size:13px;color:#94a3b8;"></div>
+  </form>
+</section>
   <main id="list">
     <div class="msg">Veriler yükleniyor...</div>
   </main>

@@ -134,7 +134,7 @@ const firebaseConfig = {
       <select id="adCity" required><option value="">İl Seçin</option></select>
       <input id="adDistrict" type="text" placeholder="İlçe / Bölge (ör: İpekyolu)">
     </div>
-    <input id="adWorkType" type="text" placeholder="Çalışma şekli / Fiyat / Detay">
+    <input id="adImage" type="file" accept="image/*" capture="environment">
     <input id="adImage" type="url" placeholder="Görsel bağlantısı (opsiyonel, https://...)">
     <textarea id="adDesc" rows="3" placeholder="İlan açıklaması..." required></textarea>
     <button id="submitAdBtn" type="submit" style="padding:10px 14px;border-radius:8px;border:0;background:#22c55e;color:#052e16;font-weight:700;cursor:pointer;">İlanı Yayınla</button>
@@ -297,26 +297,23 @@ togglePostFormBtn?.addEventListener("click", () => {
   postAdForm.style.display = postAdForm.style.display === "flex" ? "none" : "flex";
 });
 
-postAdForm?.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const auth = window.helalindenAuth;
-  const user = auth?.currentUser;
-  const savedPhone = user ? localStorage.getItem("helalinden_phone_" + user.uid) : "";
-  if (!user || !savedPhone) return (postAdStatus.textContent = "Giriş ve kayıtlı telefon zorunludur.");
+const fileInput = document.getElementById("adImage");
+const file = fileInput && fileInput.files ? fileInput.files[0] : null;
 
-  const payload = {
-    sheet: document.getElementById("adSheet").value,
-    kategori: document.getElementById("adSheet").selectedOptions[0].textContent,
-    baslik: document.getElementById("adTitle").value.trim(),
-    sehir: adCityEl.value,
-    bolge: document.getElementById("adDistrict").value.trim(),
-    calismaSekli: document.getElementById("adWorkType").value.trim(),
-    gorsel: document.getElementById("adImage").value.trim(),
-    aciklama: document.getElementById("adDesc").value.trim(),
-    telefon: savedPhone,
-    email: user.email || "",
-    uid: user.uid
-  };
+const payload = {
+  sheet: document.getElementById("adSheet").value,
+  kategori: document.getElementById("adSheet").selectedOptions[0].textContent,
+  baslik: document.getElementById("adTitle").value.trim(),
+  sehir: adCityEl.value,
+  bolge: document.getElementById("adDistrict").value.trim(),
+  calismaSekli: document.getElementById("adWorkType").value.trim(),
+  gorsel: "",
+  gorselAdi: file ? file.name : "",
+  aciklama: document.getElementById("adDesc").value.trim(),
+  telefon: savedPhone,
+  email: user.email || "",
+  uid: user.uid
+};
 
   postAdStatus.textContent = "İlan gönderiliyor...";
   try {

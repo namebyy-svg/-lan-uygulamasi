@@ -306,7 +306,7 @@ const payload = {
   baslik: document.getElementById("adTitle").value.trim(),
   sehir: adCityEl.value,
   bolge: document.getElementById("adDistrict").value.trim(),
-  calismaSekli: document.getElementById("adWorkType").value.trim(),
+  calismaSekli: document.getElementById("adWorkType")?.value.trim() || "",
   gorsel: "",
   gorselAdi: file ? file.name : "",
   aciklama: document.getElementById("adDesc").value.trim(),

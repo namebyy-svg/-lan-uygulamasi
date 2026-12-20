@@ -295,7 +295,12 @@ togglePostFormBtn?.addEventListener("click", () => {
   if (!savedPhone) return alert("İlan vermeden önce telefon numaranızı kaydedin.");
 
   postAdForm.style.display = postAdForm.style.display === "flex" ? "none" : "flex";
-});
+});postAdForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const auth = window.helalindenAuth;
+  const user = auth?.currentUser;
+  const savedPhone = user ? localStorage.getItem("helalinden_phone_" + user.uid) : "";
+  if (!user || !savedPhone) return (postAdStatus.textContent = "Giriş ve kayıtlı telefon zorunludur.");
 
 const fileInput = document.getElementById("adImage");
 const file = fileInput && fileInput.files ? fileInput.files[0] : null;

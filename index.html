@@ -304,8 +304,17 @@ togglePostFormBtn?.addEventListener("click", () => {
 
 const fileInput = document.getElementById("adImage");
 const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+const readFileAsBase64 = (f) => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result);
+  reader.onerror = reject;
+  reader.readAsDataURL(f);
+});
 
-const payload = {
+const gorselBase64 = file ? await readFileAsBase64(file) : "";
+const gorselTipi = file ? (file.type || "image/jpeg") : "";
+const payload = { gorselBase64,
+gorselTipi,
   sheet: document.getElementById("adSheet").value,
   kategori: document.getElementById("adSheet").selectedOptions[0].textContent,
   baslik: document.getElementById("adTitle").value.trim(),

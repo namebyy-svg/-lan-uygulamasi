@@ -13,7 +13,8 @@ h1{margin:0 0 8px;font-size:16px}
 .tab{flex:0 0 auto;white-space:nowrap;padding:6px 11px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;font-size:12px}
 .tab.active{background:#38bdf8;color:#0f172a;border-color:#38bdf8;font-weight:700}
 .controls{max-width:640px;margin:10px auto;padding:10px;display:flex;flex-direction:column;gap:8px;background:#1e293b;border-radius:14px;border:1px solid #334155}
-input,select{width:100%;box-sizing:border-box;height:38px;padding:6px 10px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:13px}
+input,select,textarea{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:13px;font-family:inherit}
+input,select{height:38px;padding:6px 10px}
 main{max-width:640px;margin:0 auto;padding:0 10px 20px;display:grid;gap:8px}
 .card{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:12px;background:#1e293b;border:1px solid #334155}
 .card h2{margin:0 0 4px;font-size:14px;color:#38bdf8}
@@ -21,31 +22,33 @@ main{max-width:640px;margin:0 auto;padding:0 10px 20px;display:grid;gap:8px}
 .label{color:#94a3b8;font-weight:600}
 .msg{text-align:center;color:#94a3b8;padding:18px 8px;font-size:13px}
 .card img{width:44px!important;height:44px!important;max-width:44px!important;max-height:44px!important;object-fit:cover!important;border-radius:8px!important;flex-shrink:0!important;display:block!important}
- .card a { word-break: break-word; }
-    @media (max-width: 600px) {
-    .card { flex-direction: column; padding: 10px; gap: 8px; }
-    .card > div, .row { display: flex !important; flex-direction: column !important; grid-template-columns: 1fr !important; gap: 4px; font-size: 12px; }
-    .row span, .card a { white-space: normal; word-break: break-word; color: #38bdf8; }
-  }
+.card a{word-break:break-word}
+@media (max-width: 600px) {
+  .card{flex-direction:column;padding:10px;gap:8px}
+  .card > div,.row{display:flex!important;flex-direction:column!important;grid-template-columns:1fr!important;gap:4px;font-size:12px}
+  .row span,.card a{white-space:normal;word-break:break-word;color:#38bdf8}
+}
   </style>
 </head>
 <body>
   <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
   import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyDVQhhgxirRM1HrGinOVRCn2GuJ0GZg7xQ",
-  authDomain: "helalinden-be63b.firebaseapp.com",
-  projectId: "helalinden-be63b",
-  storageBucket: "helalinden-be63b.firebasestorage.app",
-  messagingSenderId: "277939504580",
-  appId: "1:277939504580:web:e1eda7bf17c5b4d5b19091",
-  measurementId: "G-VMD7V7KZXM"
-};
-    const app = initializeApp(firebaseConfig);
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDVQhhgxirRM1HrGinOVRCn2GuJ0GZg7xQ",
+    authDomain: "helalinden-be63b.firebaseapp.com",
+    projectId: "helalinden-be63b",
+    storageBucket: "helalinden-be63b.firebasestorage.app",
+    messagingSenderId: "277939504580",
+    appId: "1:277939504580:web:e1eda7bf17c5b4d5b19091",
+    measurementId: "G-VMD7V7KZXM"
+  };
+
+  const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
-  const provider = new GoogleAuthProvider();window.helalindenAuth = auth;
+  const provider = new GoogleAuthProvider();
+  window.helalindenAuth = auth;
 
   const googleLoginBtn = document.getElementById("googleLoginBtn");
   const logoutBtn = document.getElementById("logoutBtn");
@@ -90,18 +93,19 @@ const firebaseConfig = {
       if (userStatus) userStatus.textContent = "Misafir modundasınız (ilanları gezebilirsiniz).";
     }
   });
-</script>
+  </script>
+
   <header>
     <h1>Helalinden</h1>
     <div id="authBox" style="margin:10px 0;padding:10px;border:1px solid #334155;border-radius:10px;background:#0f172a;color:#f8fafc;">
-  <button id="googleLoginBtn" type="button" style="padding:9px 14px;border-radius:8px;border:0;background:#38bdf8;color:#0f172a;font-weight:700;cursor:pointer;">Gmail ile Devam Et</button>
-  <button id="logoutBtn" type="button" style="display:none;padding:8px 12px;border-radius:8px;border:1px solid #64748b;background:transparent;color:#f8fafc;cursor:pointer;">Çıkış Yap</button>
-  <div id="userStatus" style="margin-top:8px;font-size:14px;color:#cbd5e1;">Misafir modundasınız (ilanları gezebilirsiniz).</div>
-  <div id="phoneBox" style="display:none;margin-top:10px;">
-    <input id="phoneInput" type="tel" placeholder="05xx xxx xx xx" style="padding:8px 12px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;width:200px;">
-    <button id="savePhoneBtn" type="button" style="padding:8px 14px;border-radius:8px;border:0;background:#22c55e;color:#052e16;font-weight:700;cursor:pointer;">Telefonu Kaydet</button>
-  </div>
-</div>
+      <button id="googleLoginBtn" type="button" style="padding:9px 14px;border-radius:8px;border:0;background:#38bdf8;color:#0f172a;font-weight:700;cursor:pointer;">Gmail ile Devam Et</button>
+      <button id="logoutBtn" type="button" style="display:none;padding:8px 12px;border-radius:8px;border:1px solid #64748b;background:transparent;color:#f8fafc;cursor:pointer;">Çıkış Yap</button>
+      <div id="userStatus" style="margin-top:8px;font-size:14px;color:#cbd5e1;">Misafir modundasınız (ilanları gezebilirsiniz).</div>
+      <div id="phoneBox" style="display:none;margin-top:10px;">
+        <input id="phoneInput" type="tel" placeholder="05xx xxx xx xx" style="padding:8px 12px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;width:200px;">
+        <button id="savePhoneBtn" type="button" style="padding:8px 14px;border-radius:8px;border:0;background:#22c55e;color:#052e16;font-weight:700;cursor:pointer;">Telefonu Kaydet</button>
+      </div>
+    </div>
     <div class="tabs" id="tabs">
       <button class="tab active" data-sheet="Is_Ilanlari">İş İlanları</button>
       <button class="tab" data-sheet="Is_Arayanlar">İş Arayanlar</button>
@@ -113,45 +117,68 @@ const firebaseConfig = {
 
   <div class="controls">
     <input id="search" type="search" placeholder="Şehir, başlık veya açıklama ara..." />
-  <select id="cityFilter" style="padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0;">
-  <option value="">Tüm İller (81 İl)</option>
-</select>
-<section id="postAdSection" style="max-width:640px;margin:10px auto;padding:12px;border:1px solid #334155;border-radius:12px;background:#1e293b;color:#e2e8f0;">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-    <strong>Yeni İlan Ekle</strong>
-    <button id="togglePostFormBtn" type="button" style="padding:7px 12px;border-radius:8px;border:0;background:#38bdf8;color:#0f172a;font-weight:700;cursor:pointer;">Formu Aç / Kapat</button>
-  </div>
-  <form id="postAdForm" style="display:none;margin-top:10px;gap:8px;flex-direction:column;">
-    <select id="adSheet" required>
-      <option value="Is_Ilanlari">İş İlanları</option>
-      <option value="Is_Arayanlar">İş Arayanlar</option>
-      <option value="Arac_Al_Sat">Araç Al / Sat</option>
-      <option value="Emlak">Emlak</option>
-      <option value="Ustalar">Ustalar</option>
+    <select id="cityFilter" style="padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0;">
+      <option value="">Tüm İller (81 İl)</option>
     </select>
-    <input id="adTitle" type="text" placeholder="Başlık (ör: Fayans & Seramik Ustası)" required>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-      <select id="adCity" required><option value="">İl Seçin</option></select>
-      <input id="adDistrict" type="text" placeholder="İlçe / Bölge (ör: İpekyolu)">
+  </div>
+
+  <section id="postAdSection" style="max-width:640px;margin:10px auto;padding:12px;border:1px solid #334155;border-radius:12px;background:#1e293b;color:#e2e8f0;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <strong>Yeni İlan Ekle</strong>
+      <button id="togglePostFormBtn" type="button" style="padding:7px 12px;border-radius:8px;border:0;background:#38bdf8;color:#0f172a;font-weight:700;cursor:pointer;">Formu Aç / Kapat</button>
     </div>
-    <input id="adImage" type="file" accept="image/*">
-    
-    <textarea id="adDesc" rows="3" placeholder="İlan açıklaması..." required></textarea>
-    <button id="submitAdBtn" type="submit" style="padding:10px 14px;border-radius:8px;border:0;background:#22c55e;color:#052e16;font-weight:700;cursor:pointer;">İlanı Yayınla</button>
-    <div id="postAdStatus" style="font-size:13px;color:#94a3b8;"></div>
-  </form>
-</section>
+    <form id="postAdForm" style="display:none;margin-top:10px;gap:8px;flex-direction:column;">
+      <select id="adSheet" required>
+        <option value="Is_Ilanlari">İş İlanları</option>
+        <option value="Is_Arayanlar">İş Arayanlar</option>
+        <option value="Arac_Al_Sat">Araç Al / Sat</option>
+        <option value="Emlak">Emlak</option>
+        <option value="Ustalar">Ustalar</option>
+      </select>
+      <input id="adTitle" type="text" placeholder="Başlık (ör: Fayans & Seramik Ustası)" required>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <select id="adCity" required><option value="">İl Seçin</option></select>
+        <input id="adDistrict" type="text" placeholder="İlçe / Bölge (ör: İpekyolu)">
+      </div>
+      <input id="adImage" type="file" accept="image/*">
+      <textarea id="adDesc" rows="3" placeholder="İlan açıklaması..." required></textarea>
+      <button id="submitAdBtn" type="submit" style="padding:10px 14px;border-radius:8px;border:0;background:#22c55e;color:#052e16;font-weight:700;cursor:pointer;">İlanı Yayınla</button>
+      <div id="postAdStatus" style="font-size:13px;color:#94a3b8;"></div>
+    </form>
+  </section>
+
   <main id="list">
     <div class="msg">Veriler yükleniyor...</div>
   </main>
- <script>
+
+  <script>
     const SHEET_ID = "186mFmbHtQ2zfS9n3tcPkWID5LMvcHy1pOZ5SaEejSy0";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzeR3k9n3_G7Q9fyIGWRlL9maSGRHHQS2O5oJ5tG1gYcZ4KqctHYvN0UBUIvaLHZlGi/exec";
     let currentSheet = "Is_Ilanlari";
     let rowsData = [];
 
     const tabsEl = document.getElementById("tabs");
     const searchEl = document.getElementById("search");
     const listEl = document.getElementById("list");
+    const cityFilterEl = document.getElementById("cityFilter");
+
+    const iller = [
+      "Adana", "Adıyaman", "Afyonkarahisar", "Ağrı", "Aksaray", "Amasya", "Ankara", "Antalya", "Ardahan", "Artvin",
+      "Aydın", "Balıkesir", "Bartın", "Batman", "Bayburt", "Bilecik", "Bingöl", "Bitlis", "Bolu", "Burdur",
+      "Bursa", "Çanakkale", "Çankırı", "Çorum", "Denizli", "Diyarbakır", "Düzce", "Edirne", "Elazığ", "Erzincan",
+      "Erzurum", "Eskişehir", "Gaziantep", "Giresun", "Gümüşhane", "Hakkari", "Hatay", "Iğdır", "Isparta", "İstanbul",
+      "İzmir", "Kahramanmaraş", "Karabük", "Karaman", "Kars", "Kastamonu", "Kayseri", "Kırıkkale", "Kırklareli", "Kırşehir",
+      "Kilis", "Kocaeli", "Konya", "Kütahya", "Malatya", "Manisa", "Mardin", "Mersin", "Muğla", "Muş",
+      "Nevşehir", "Niğde", "Ordu", "Osmaniye", "Rize", "Sakarya", "Samsun", "Siirt", "Sinop", "Sivas",
+      "Şanlıurfa", "Şırnak", "Tekirdağ", "Tokat", "Trabzon", "Tunceli", "Uşak", "Van", "Yalova", "Yozgat", "Zonguldak"
+    ];
+
+    iller.forEach(il => {
+      const opt = document.createElement("option");
+      opt.value = il;
+      opt.textContent = il;
+      cityFilterEl.appendChild(opt);
+    });
 
     tabsEl.addEventListener("click", (e) => {
       const btn = e.target.closest(".tab");
@@ -163,189 +190,201 @@ const firebaseConfig = {
     });
 
     searchEl.addEventListener("input", render);
-const cityFilterEl = document.getElementById("cityFilter");
-const iller = [
-  "Adana", "Adıyaman", "Afyonkarahisar", "Ağrı", "Aksaray", "Amasya", "Ankara", "Antalya", "Ardahan", "Artvin",
-  "Aydın", "Balıkesir", "Bartın", "Batman", "Bayburt", "Bilecik", "Bingöl", "Bitlis", "Bolu", "Burdur",
-  "Bursa", "Çanakkale", "Çankırı", "Çorum", "Denizli", "Diyarbakır", "Düzce", "Edirne", "Elazığ", "Erzincan",
-  "Erzurum", "Eskişehir", "Gaziantep", "Giresun", "Gümüşhane", "Hakkari", "Hatay", "Iğdır", "Isparta", "İstanbul",
-  "İzmir", "Kahramanmaraş", "Karabük", "Karaman", "Kars", "Kastamonu", "Kayseri", "Kırıkkale", "Kırklareli", "Kırşehir",
-  "Kilis", "Kocaeli", "Konya", "Kütahya", "Malatya", "Manisa", "Mardin", "Mersin", "Muğla", "Muş",
-  "Nevşehir", "Niğde", "Ordu", "Osmaniye", "Rize", "Sakarya", "Samsun", "Siirt", "Sinop", "Sivas",
-  "Şanlıurfa", "Şırnak", "Tekirdağ", "Tokat", "Trabzon", "Tunceli", "Uşak", "Van", "Yalova", "Yozgat", "Zonguldak"
-];
+    cityFilterEl.addEventListener("change", render);
 
-iller.forEach(il => {
-  const opt = document.createElement("option");
-  opt.value = il;
-  opt.textContent = il;
-  cityFilterEl.appendChild(opt);
-});
-
-cityFilterEl.addEventListener("change", render);
     function parseGviz(text) {
       const start = text.indexOf("{");
-  const end = text.lastIndexOf("}");
-  if (start === -1 || end === -1 || end <= start) {
-    throw new Error("Google Sheets JSON yanıtı gelmedi");
-  }
-  const json = JSON.parse(text.slice(start, end + 1));
-  const cols = (json.table?.cols || []).map((c, idx) => c.label || c.id || `Sutun_${idx + 1}`);
-  return (json.table?.rows || []).map((r) => {
-    const obj = {};
-    (r.c || []).forEach((cell, i) => {
-      obj[cols[i] || `Sutun_${i + 1}`] = cell ? (cell.f ?? cell.v ?? "") : "";
-    });
-    return obj;
-  });
-}
-
-   async function loadSheet(sheetName) {
-  listEl.innerHTML = '<div class="msg">İstek gönderiliyor...</div>';
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
-
-  try {
-    const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}`;
-    const res = await fetch(url, { signal: controller.signal });
-    clearTimeout(timer);
-
-    const txt = await res.text();
-    if (!txt.includes("setResponse")) {
-      throw new Error(`HTTP ${res.status} - ${res.statusText || "Bos"}: ${txt.slice(0, 180)}`);
+      const end = text.lastIndexOf("}");
+      if (start === -1 || end === -1 || end <= start) {
+        throw new Error("Google Sheets JSON yanıtı gelmedi");
+      }
+      const json = JSON.parse(text.slice(start, end + 1));
+      const cols = (json.table?.cols || []).map((c, idx) => c.label || c.id || `Sutun_${idx + 1}`);
+      return (json.table?.rows || []).map((r) => {
+        const obj = {};
+        (r.c || []).forEach((cell, i) => {
+          obj[cols[i] || `Sutun_${i + 1}`] = cell ? (cell.f ?? cell.v ?? "") : "";
+        });
+        return obj;
+      });
     }
 
-    rowsData = parseGviz(txt);
-    render();
-  } catch (err) {
-    clearTimeout(timer);
-    const msg = err.name === "AbortError"
-      ? "Google E-Tablolar 8 saniye içinde yanıt vermedi (zaman aşımı)."
-      : err.message;
-    listEl.innerHTML = `<div class="msg">Hata: ${msg}</div>`;
-  }
-}
+    async function loadSheet(sheetName) {
+      listEl.innerHTML = '<div class="msg">İstek gönderiliyor...</div>';
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+
+      try {
+        const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}`;
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+
+        const txt = await res.text();
+        if (!txt.includes("setResponse")) {
+          throw new Error(`HTTP ${res.status} - ${res.statusText || "Bos"}: ${txt.slice(0, 180)}`);
+        }
+
+        rowsData = parseGviz(txt);
+        render();
+      } catch (err) {
+        clearTimeout(timer);
+        const msg = err.name === "AbortError"
+          ? "Google E-Tablolar 8 saniye içinde yanıt vermedi (zaman aşımı)."
+          : err.message;
+        listEl.innerHTML = `<div class="msg">Hata: ${msg}</div>`;
+      }
+    }
 
     function render() {
       const q = searchEl.value.trim().toLocaleLowerCase("tr");
-const selectedCity = cityFilterEl.value.trim().toLocaleLowerCase("tr");
+      const selectedCity = cityFilterEl.value.trim().toLocaleLowerCase("tr");
 
-const filtered = rowsData.filter(item => {
-  const values = Object.values(item).map(v => String(v).toLocaleLowerCase("tr"));
-  const matchesSearch = !q || values.some(val => val.includes(q));
-  const matchesCity = !selectedCity || values.some(val => val.includes(selectedCity));
-  return matchesSearch && matchesCity;
-});
+      const filtered = rowsData.filter(item => {
+        const values = Object.values(item).map(v => String(v).toLocaleLowerCase("tr"));
+        const matchesSearch = !q || values.some(val => val.includes(q));
+        const matchesCity = !selectedCity || values.some(val => val.includes(selectedCity));
+        return matchesSearch && matchesCity;
+      });
+
       if (!filtered.length) {
         listEl.innerHTML = '<div class="msg">Kayıt bulunamadı.</div>';
         return;
       }
+
       listEl.innerHTML = filtered.map((item, idx) => {
         const entries = Object.entries(item).filter(([k, v]) => String(v).trim() !== "");
         const imageEntry = entries.find(([k]) =>
-  ["gorsel", "görsel", "fotograf", "fotoğraf", "resim", "image", "img"].includes(
-    k.trim().toLocaleLowerCase("tr")
-  )
-);
-const imageUrl = imageEntry ? String(imageEntry[1]).trim() : "";
-const validImageUrl = /^https?:\/\//i.test(imageUrl) ? imageUrl : "";
-const visibleEntries = imageEntry ? entries.filter(([k]) => k !== imageEntry[0]) : entries;
+          ["gorsel", "görsel", "fotograf", "fotoğraf", "resim", "image", "img"].includes(
+            k.trim().toLocaleLowerCase("tr")
+          )
+        );
+        const imageUrl = imageEntry ? String(imageEntry[1]).trim() : "";
+        const validImageUrl = /^https?:\/\//i.test(imageUrl) ? imageUrl : "";
+        const visibleEntries = imageEntry ? entries.filter(([k]) => k !== imageEntry[0]) : entries;
         const title = visibleEntries[0]?.[1] || `Kayıt #${idx + 1}`;
         const rest = visibleEntries.slice(1).map(([k, v]) => {
-  const isPhone = k.toLowerCase().includes("telefon");
-  const cleanPhone = String(v).replace(/[^0-9+]/g, "");
-  const digitsOnly = cleanPhone.replace(/^\+/, "");
-  const waNumber = digitsOnly.startsWith("0") ? "90" + digitsOnly.slice(1) : digitsOnly;
-  const waMsg = encodeURIComponent(`Merhaba, "${title}" kaydı için iletişime geçiyorum.`);
-  const valHtml = isPhone && cleanPhone
-    ? `<a href="tel:${cleanPhone}">${v}</a> · <a href="https://wa.me/${waNumber}?text=${waMsg}" target="_blank" rel="noopener">WhatsApp</a>`
-    : v;
-  return `<div class="row"><span class="label">${k}:</span> ${valHtml}</div>`;
-}).join("");
-const imgHtml = validImageUrl
-  ? `<img src="${validImageUrl}" alt="${title}" style="width:54px;height:54px;max-width:54px;max-height:54px;object-fit:cover;border-radius:10px;flex-shrink:0;display:block;" onerror="this.style.display='none'">`
-  : "";
+          const isPhone = k.toLowerCase().includes("telefon");
+          const cleanPhone = String(v).replace(/[^0-9+]/g, "");
+          const digitsOnly = cleanPhone.replace(/^\+/, "");
+          const waNumber = digitsOnly.startsWith("0") ? "90" + digitsOnly.slice(1) : digitsOnly;
+          const waMsg = encodeURIComponent(`Merhaba, "${title}" kaydı için iletişime geçiyorum.`);
+          const valHtml = isPhone && cleanPhone
+            ? `<a href="tel:${cleanPhone}">${v}</a> · <a href="https://wa.me/${waNumber}?text=${waMsg}" target="_blank" rel="noopener">WhatsApp</a>`
+            : v;
+          return `<div class="row"><span class="label">${k}:</span> ${valHtml}</div>`;
+        }).join("");
+        const imgHtml = validImageUrl
+          ? `<img src="${validImageUrl}" alt="${title}" style="width:54px;height:54px;max-width:54px;max-height:54px;object-fit:cover;border-radius:10px;flex-shrink:0;display:block;" onerror="this.style.display='none'">`
+          : "";
 
-return `<article class="card">${imgHtml}<h2>${title}</h2>${rest}</article>`;
+        return `<article class="card">${imgHtml}<div><h2>${title}</h2>${rest}</div></article>`;
       }).join("");
     }
 
-    loadSheet(currentSheet);
-   const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzeR3k9n3_G7Q9fyIGWRlL9maSGRHHQS2O5oJ5tG1gYcZ4KqctHYvN0UBUIvaLHZlGi/exec"
-const togglePostFormBtn = document.getElementById("togglePostFormBtn");
-const postAdForm = document.getElementById("postAdForm");
-const adCityEl = document.getElementById("adCity");
-const postAdStatus = document.getElementById("postAdStatus");
+    async function compressImageToBase64(file, maxWidth = 1024, quality = 0.75) {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
 
-if (adCityEl && typeof iller !== "undefined") {
-  iller.forEach((il) => {
-    const opt = document.createElement("option");
-    opt.value = il;
-    opt.textContent = il;
-    adCityEl.appendChild(opt);
-  });
-}
+      const img = await new Promise((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = reject;
+        el.src = dataUrl;
+      });
 
-togglePostFormBtn?.addEventListener("click", () => {
-  const auth = window.helalindenAuth;
-  const user = auth?.currentUser;
-  const savedPhone = user ? localStorage.getItem("helalinden_phone_" + user.uid) : "";
-
-  if (!user) return alert("İlan vermek için önce Gmail ile giriş yapmalısınız.");
-  if (!savedPhone) return alert("İlan vermeden önce telefon numaranızı kaydedin.");
-
-  postAdForm.style.display = postAdForm.style.display === "flex" ? "none" : "flex";
-});postAdForm?.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const auth = window.helalindenAuth;
-  const user = auth?.currentUser;
-  const savedPhone = user ? localStorage.getItem("helalinden_phone_" + user.uid) : "";
-  if (!user || !savedPhone) return (postAdStatus.textContent = "Giriş ve kayıtlı telefon zorunludur.");
-
-const fileInput = document.getElementById("adImage");
-const file = fileInput && fileInput.files ? fileInput.files[0] : null;
-const readFileAsBase64 = (f) => new Promise((resolve, reject) => {
-  const reader = new FileReader();
-  reader.onload = () => resolve(reader.result);
-  reader.onerror = reject;
-  reader.readAsDataURL(f);
-});
-
-const gorselBase64 = file ? await readFileAsBase64(file) : "";
-const gorselTipi = file ? (file.type || "image/jpeg") : "";
-const payload = { gorselBase64,
-gorselTipi,
-  sheet: document.getElementById("adSheet").value,
-  kategori: document.getElementById("adSheet").selectedOptions[0].textContent,
-  baslik: document.getElementById("adTitle").value.trim(),
-  sehir: adCityEl.value,
-  bolge: document.getElementById("adDistrict").value.trim(),
-  calismaSekli: document.getElementById("adWorkType")?.value.trim() || "",
-  gorsel: "",
-  gorselAdi: file ? file.name : "",
-  aciklama: document.getElementById("adDesc").value.trim(),
-  telefon: savedPhone,
-  email: user.email || "",
-  uid: user.uid
-};
-
-  postAdStatus.textContent = "İlan gönderiliyor...";
-  try {
-    await fetch(APPS_SCRIPT_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-    postAdStatus.textContent = "İlanınız gönderildi! Tablo yenileniyor...";
-    postAdForm.reset();
-    if (typeof loadSheet === "function" && typeof currentSheet !== "undefined") {
-      setTimeout(() => loadSheet(currentSheet), 1200);
+      const scale = Math.min(1, maxWidth / img.width);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", quality);
     }
-  } catch (err) {
-    postAdStatus.textContent = "Gönderim hatası: " + err.message;
-  }
-});
+
+    loadSheet(currentSheet);
+
+    const togglePostFormBtn = document.getElementById("togglePostFormBtn");
+    const postAdForm = document.getElementById("postAdForm");
+    const adCityEl = document.getElementById("adCity");
+    const postAdStatus = document.getElementById("postAdStatus");
+    const submitAdBtn = document.getElementById("submitAdBtn");
+
+    iller.forEach((il) => {
+      const opt = document.createElement("option");
+      opt.value = il;
+      opt.textContent = il;
+      adCityEl.appendChild(opt);
+    });
+
+    togglePostFormBtn?.addEventListener("click", () => {
+      const auth = window.helalindenAuth;
+      const user = auth?.currentUser;
+      const savedPhone = user ? localStorage.getItem("helalinden_phone_" + user.uid) : "";
+
+      if (!user) return alert("İlan vermek için önce Gmail ile giriş yapmalısınız.");
+      if (!savedPhone) return alert("İlan vermeden önce telefon numaranızı kaydedin.");
+
+      postAdForm.style.display = postAdForm.style.display === "flex" ? "none" : "flex";
+    });
+
+    postAdForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const auth = window.helalindenAuth;
+      const user = auth?.currentUser;
+      const savedPhone = user ? localStorage.getItem("helalinden_phone_" + user.uid) : "";
+      if (!user || !savedPhone) {
+        postAdStatus.textContent = "Giriş ve kayıtlı telefon zorunludur.";
+        return;
+      }
+
+      const fileInput = document.getElementById("adImage");
+      const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+
+      submitAdBtn.disabled = true;
+      postAdStatus.textContent = file ? "Fotoğraf hazırlanıyor..." : "İlan gönderiliyor...";
+
+      try {
+        const gorselBase64 = file ? await compressImageToBase64(file) : "";
+        const gorselTipi = file ? "image/jpeg" : "";
+
+        const payload = {
+          gorselBase64,
+          gorselTipi,
+          sheet: document.getElementById("adSheet").value,
+          kategori: document.getElementById("adSheet").selectedOptions[0].textContent,
+          baslik: document.getElementById("adTitle").value.trim(),
+          sehir: adCityEl.value,
+          bolge: document.getElementById("adDistrict").value.trim(),
+          calismaSekli: "",
+          gorsel: "",
+          gorselAdi: file ? file.name : "",
+          aciklama: document.getElementById("adDesc").value.trim(),
+          telefon: savedPhone,
+          email: user.email || "",
+          uid: user.uid
+        };
+
+        postAdStatus.textContent = "İlan gönderiliyor...";
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        postAdStatus.textContent = "İlanınız gönderildi! Tablo yenileniyor...";
+        postAdForm.reset();
+        setTimeout(() => loadSheet(currentSheet), 1500);
+      } catch (err) {
+        postAdStatus.textContent = "Gönderim hatası: " + err.message;
+      } finally {
+        submitAdBtn.disabled = false;
+      }
+    });
   </script>
 </body>
 </html>

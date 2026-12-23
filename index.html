@@ -21,7 +21,7 @@ main{max-width:640px;margin:0 auto;padding:0 10px 20px;display:grid;gap:8px}
 .row{font-size:12px;margin:2px 0;color:#e2e8f0;word-break:break-word}
 .label{color:#94a3b8;font-weight:600}
 .msg{text-align:center;color:#94a3b8;padding:18px 8px;font-size:13px}
-.card img{width:44px!important;height:44px!important;max-width:44px!important;max-height:44px!important;object-fit:cover!important;border-radius:8px!important;flex-shrink:0!important;display:block!important}
+.card img{width:54px!important;height:54px!important;max-width:54px!important;max-height:54px!important;object-fit:cover!important;border-radius:10px!important;flex-shrink:0!important;display:block!important}
 .card a{word-break:break-word}
 @media (max-width: 600px) {
   .card{flex-direction:column;padding:10px;gap:8px}
@@ -152,8 +152,8 @@ main{max-width:640px;margin:0 auto;padding:0 10px 20px;display:grid;gap:8px}
   </main>
 
   <script>
-    const SHEET_ID = "186mFmbHtQ2zfS9n3tcPkWID5LMvcHy1pOZ5SaEejSy0";
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbycpZHh_qHGWJpeXmroOZGhAh6a-4JLjmjh5iqg2Zz0hSu5c4aA9DF5W31vdCcYYuBO/exec"
+    const SHEET_ID = "186mFmbHtQ2zfS9n3tcPkWID5LMvcHy1p0Z5SaEejSy0";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbycpZHh_qHGWJpeXmroOZGhAh6a-4JLjmjh5iqg2Zz0hSu5c4aA9DF5W31vdCcYYuBO/exec";
     let currentSheet = "Is_Ilanlari";
     let rowsData = [];
 
@@ -210,13 +210,13 @@ main{max-width:640px;margin:0 auto;padding:0 10px 20px;display:grid;gap:8px}
     }
 
     async function loadSheet(sheetName) {
-      listEl.innerHTML = '<div class="msg">İstek gönderiliyor...</div>';
+      listEl.innerHTML = '<div class="msg">Veriler yükleniyor...</div>';
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 8000);
+      const timer = setTimeout(() => controller.abort(), 10000);
 
       try {
-        const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}`;
-        const res = await fetch(url, { signal: controller.signal });
+        const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}&_t=${Date.now()}`;
+        const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
         clearTimeout(timer);
 
         const txt = await res.text();
@@ -229,7 +229,7 @@ main{max-width:640px;margin:0 auto;padding:0 10px 20px;display:grid;gap:8px}
       } catch (err) {
         clearTimeout(timer);
         const msg = err.name === "AbortError"
-          ? "Google E-Tablolar 8 saniye içinde yanıt vermedi (zaman aşımı)."
+          ? "Google E-Tablolar yanıt vermedi (zaman aşımı)."
           : err.message;
         listEl.innerHTML = `<div class="msg">Hata: ${msg}</div>`;
       }
@@ -274,35 +274,56 @@ main{max-width:640px;margin:0 auto;padding:0 10px 20px;display:grid;gap:8px}
           return `<div class="row"><span class="label">${k}:</span> ${valHtml}</div>`;
         }).join("");
         const imgHtml = validImageUrl
-          ? `<img src="${validImageUrl}" alt="${title}" style="width:54px;height:54px;max-width:54px;max-height:54px;object-fit:cover;border-radius:10px;flex-shrink:0;display:block;" onerror="this.style.display='none'">`
+          ? `<img src="${validImageUrl}" alt="${title}" onerror="this.style.display='none'">`
           : "";
 
         return `<article class="card">${imgHtml}<div><h2>${title}</h2>${rest}</div></article>`;
       }).join("");
     }
 
-    async function compressImageToBase64(file, maxWidth = 1024, quality = 0.75) {
-      const dataUrl = await new Promise((resolve, reject) => {
+    async function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
+        reader.onload = () => {
+          const res = String(reader.result || "");
+          resolve(res.includes(",") ? res.split(",")[1] : res);
+        };
+        reader.onerror = () => reject(new Error("Dosya okunamadı"));
         reader.readAsDataURL(file);
       });
+    }
 
-      const img = await new Promise((resolve, reject) => {
-        const el = new Image();
-        el.onload = () => resolve(el);
-        el.onerror = reject;
-        el.src = dataUrl;
-      });
+    async function compressImageToBase64(file, maxWidth = 1024, quality = 0.75) {
+      try {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
 
-      const scale = Math.min(1, maxWidth / img.width);
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      return canvas.toDataURL("image/jpeg", quality);
+        const img = await new Promise((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = reject;
+          el.src = dataUrl;
+        });
+
+        const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round((img.width || maxWidth) * scale));
+        canvas.height = Math.max(1, Math.round((img.height || maxWidth) * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const out = canvas.toDataURL("image/jpeg", quality);
+        return {
+          base64: out.includes(",") ? out.split(",")[1] : out,
+          mime: "image/jpeg"
+        };
+      } catch (_) {
+        const rawBase64 = await readFileAsBase64(file);
+        return { base64: rawBase64, mime: file.type || "image/jpeg" };
+      }
     }
 
     loadSheet(currentSheet);
@@ -348,8 +369,13 @@ main{max-width:640px;margin:0 auto;padding:0 10px 20px;display:grid;gap:8px}
       postAdStatus.textContent = file ? "Fotoğraf hazırlanıyor..." : "İlan gönderiliyor...";
 
       try {
-        const gorselBase64 = file ? await compressImageToBase64(file) : "";
-        const gorselTipi = file ? "image/jpeg" : "";
+        let gorselBase64 = "";
+        let gorselTipi = "";
+        if (file) {
+          const imgData = await compressImageToBase64(file);
+          gorselBase64 = imgData.base64;
+          gorselTipi = imgData.mime;
+        }
 
         const payload = {
           gorselBase64,
@@ -369,16 +395,25 @@ main{max-width:640px;margin:0 auto;padding:0 10px 20px;display:grid;gap:8px}
         };
 
         postAdStatus.textContent = "İlan gönderiliyor...";
-        await fetch(APPS_SCRIPT_URL, {
+        const res = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
-          mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
 
-        postAdStatus.textContent = "İlanınız gönderildi! Tablo yenileniyor...";
+        const text = await res.text();
+        let json = null;
+        try { json = JSON.parse(text); } catch (_) {}
+
+        if (json && json.ok === false) {
+          throw new Error(json.error || "Sunucu kaydı reddetti.");
+        }
+
+        postAdStatus.textContent = json?.url
+          ? "İlan ve fotoğraf kaydedildi! Tablo yenileniyor..."
+          : "İlan gönderildi! Tablo yenileniyor...";
         postAdForm.reset();
-        setTimeout(() => loadSheet(currentSheet), 4000);
+        setTimeout(() => loadSheet(currentSheet), 2500);
       } catch (err) {
         postAdStatus.textContent = "Gönderim hatası: " + err.message;
       } finally {

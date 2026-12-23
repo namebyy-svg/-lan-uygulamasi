@@ -153,7 +153,7 @@ main{max-width:640px;margin:0 auto;padding:0 10px 20px;display:grid;gap:8px}
 
   <script>
     const SHEET_ID = "186mFmbHtQ2zfS9n3tcPkWID5LMvcHy1p0Z5SaEejSy0";
-    const APPS_SCRIPT_URL ="https://script.google.com/macros/s/AKfycbycpZHh_qHGWJpeXmroOZGhAh6a-4JLjmjh5iqg2Zz0hSu5c4aA9DF5W31vdCcYYuBO/exec"
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxKKmvezfyZnleXF1WVJqfqjWmAx2WRBFMvMIs6_NRD05m3wjyVvz5FUecslpDGf1D3/exec";
     let currentSheet = "Is_Ilanlari";
     let rowsData = [];
 
@@ -397,6 +397,7 @@ main{max-width:640px;margin:0 auto;padding:0 10px 20px;display:grid;gap:8px}
         postAdStatus.textContent = "İlan gönderiliyor...";
         const res = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
+          redirect: "follow",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
@@ -405,6 +406,9 @@ main{max-width:640px;margin:0 auto;padding:0 10px 20px;display:grid;gap:8px}
         let json = null;
         try { json = JSON.parse(text); } catch (_) {}
 
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}: ${text.slice(0, 120)}`);
+        }
         if (json && json.ok === false) {
           throw new Error(json.error || "Sunucu kaydı reddetti.");
         }

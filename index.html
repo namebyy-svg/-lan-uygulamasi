@@ -153,7 +153,7 @@ main{max-width:640px;margin:0 auto;padding:0 10px 20px;display:grid;gap:8px}
 
   <script>
     const SHEET_ID = "186mFmbHtQ2zfS9n3tcPkWID5LMvcHy1pOZ5SaEejSy0";
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbycpZHh_qHGWJpeXmroOZGhAh6a-4JLjmjh5iqg2Zz0hSu5c4aA9DF5W31vdCcYYuBO/exec"
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbycpZHh_qHGWJpeXmroOZGhAh6a-4JLjmjh5iqg2Zz0hSu5c4aA9DF5W31vdCcYYuBO/exec";
     let currentSheet = "Is_Ilanlari";
     let rowsData = [];
 
@@ -372,13 +372,13 @@ main{max-width:640px;margin:0 auto;padding:0 10px 20px;display:grid;gap:8px}
         await fetch(APPS_SCRIPT_URL, {
           method: "POST",
           mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
 
         postAdStatus.textContent = "İlanınız gönderildi! Tablo yenileniyor...";
         postAdForm.reset();
-        setTimeout(() => loadSheet(currentSheet), 1500);
+        setTimeout(() => loadSheet(currentSheet), 4000);
       } catch (err) {
         postAdStatus.textContent = "Gönderim hatası: " + err.message;
       } finally {
